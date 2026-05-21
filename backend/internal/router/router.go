@@ -18,7 +18,7 @@ func Setup(r *gin.Engine, db *gorm.DB, cfg *config.Config, enforcer *casbin.Enfo
 	r.Use(middleware.SecurityHeaders())
 	r.Use(middleware.RateLimit(60, 10))
 
-	r.Static("/static", "./frontend/dist")
+	r.Static("/static", "./backend/static")
 
 	authHandler := handler.NewAuthHandler(db, cfg)
 	pageHandler := handler.NewPageHandler(cfg)

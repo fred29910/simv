@@ -1,13 +1,9 @@
 package components
 
-import (
-	"github.com/a-h/templ"
-)
-
 // PageLayout is the base layout for all authenticated pages.
 // It includes HTML boilerplate, htmx, and the React Islands mount point.
 // The CSRF token is read from HttpOnly cookies by client-side JavaScript.
-templ PageLayout(title string, username string, permissions map[string]bool, roles []string, children templ.Component) {
+templ PageLayout(title string, username string, permissions map[string]bool, roles []string) {
 	<!DOCTYPE html>
 	<html lang="zh-CN">
 		<head>
@@ -61,7 +57,7 @@ templ PageLayout(title string, username string, permissions map[string]bool, rol
 
 			<!-- Main content area - htmx swaps content here -->
 			<main id="main-content">
-				@children
+				{ children... }
 			</main>
 
 			<!-- React Islands Mount Point -->
