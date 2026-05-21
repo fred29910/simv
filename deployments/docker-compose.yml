@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: simv-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: simv
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: ..
+      dockerfile: deployments/Dockerfile
+    container_name: simv-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      DB_DSN: "host=postgres user=postgres password=postgres dbname=simv port=5432 sslmode=disable TimeZone=Asia/Shanghai"
+      JWT_ACCESS_SECRET: "${JWT_ACCESS_SECRET:-change-me-access-secret-32bytes!}"
+      JWT_REFRESH_SECRET: "${JWT_REFRESH_SECRET:-change-me-refresh-secret-32bytes!}"
+      AES_ENCRYPTION_KEY: "${AES_ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef}"
+      GIN_MODE: release
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

@@ -1,0 +1,30 @@
+# Binaries
+bin/
+*.exe
+
+# Build output
+frontend/dist/
+backend/static/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Go
+vendor/
+
+# Node
+node_modules/
+
+# Env
+.env
+.env.local
+
+# Templ generated
+*_templ.go

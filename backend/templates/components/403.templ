@@ -1,0 +1,11 @@
+package components
+
+// ForbiddenPage renders a 403 Forbidden error page.
+templ ForbiddenPage() {
+	<div class="error-page">
+		<h1>403</h1>
+		<h2>禁止访问</h2>
+		<p>您没有访问此页面的权限，请联系管理员。</p>
+		<a href="/dashboard" hx-get="/dashboard" hx-target="#main-content" hx-swap="innerHTML">返回仪表盘</a>
+	</div>
+}

@@ -1,0 +1,30 @@
+package components
+
+// NavItem renders a single navigation item if the user has the required permission.
+templ NavItem(permissions map[string]bool, permissionCode string, label string, href string, icon string) {
+	@if permissions[permissionCode] {
+		<li class="nav-item">
+			<a href={ href }
+				hx-get={ href }
+				hx-target="#main-content"
+				hx-swap="innerHTML"
+				class={ templ.KV("nav-link", true), templ.KV("active", false) }>
+				<span class="nav-icon">{ icon }</span>
+				<span class="nav-label">{ label }</span>
+			</a>
+		</li>
+	}
+}
+
+// Sidebar renders the full sidebar navigation with permission-based visibility.
+templ Sidebar(permissions map[string]bool, currentPath string) {
+	<aside class="sidebar">
+		<ul class="nav-list">
+			@NavItem(permissions, "dashboard:view", "仪表盘", "/dashboard", "📊")
+			@NavItem(permissions, "users:view", "用户管理", "/admin/users", "👥")
+			@NavItem(permissions, "orders:view", "订单管理", "/orders", "📋")
+			@NavItem(permissions, "reports:view", "报表中心", "/reports", "📈")
+			@NavItem(permissions, "settings:view", "系统设置", "/settings", "⚙️")
+		</ul>
+	</aside>
+}

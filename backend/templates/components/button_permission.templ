@@ -1,0 +1,51 @@
+package components
+
+// ButtonPermission renders a button only if the user has the required permission code.
+// If isDisabled=true, the button is rendered but disabled (greyed out).
+templ ButtonPermission(permissions map[string]bool, permissionCode string, label string, btnClass string, hxGet string, isDisabled bool) {
+	@if permissions[permissionCode] {
+		if isDisabled {
+			<button
+				class={ templ.KV("btn", true), templ.KV(btnClass, true) }
+				disabled
+				title="您没有此操作的权限"
+			>
+				{ label }
+			</button>
+		} else {
+			<button
+				class={ templ.KV("btn", true), templ.KV(btnClass, true) }
+				hx-get={ hxGet }
+				hx-target="#main-content"
+				hx-swap="innerHTML"
+			>
+				{ label }
+			</button>
+		}
+	}
+}
+
+// PrimaryActionButton is a convenience wrapper for primary htmx action buttons.
+templ PrimaryActionButton(permissions map[string]bool, permissionCode string, label string, hxGet string) {
+	@ButtonPermission(permissions, permissionCode, label, "btn-primary", hxGet, false)
+}
+
+// DangerActionButton for destructive actions.
+templ DangerActionButton(permissions map[string]bool, permissionCode string, label string, hxGet string) {
+	@ButtonPermission(permissions, permissionCode, label, "btn-danger", hxGet, false)
+}
+
+// ActionLink renders a link that acts as a button (for htmx navigation).
+templ ActionLink(permissions map[string]bool, permissionCode string, label string, href string) {
+	@if permissions[permissionCode] {
+		<a
+			href={ href }
+			hx-get={ href }
+			hx-target="#main-content"
+			hx-swap="innerHTML"
+			class="action-link"
+		>
+			{ label }
+		</a>
+	}
+}

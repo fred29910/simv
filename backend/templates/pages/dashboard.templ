@@ -1,0 +1,40 @@
+package pages
+
+import (
+	"github.com/svappc/simv/backend/templates/components"
+)
+
+// Dashboard renders the main dashboard page with permission-controlled widgets.
+templ Dashboard(username string, roles []string, permissions map[string]bool) {
+	@components.PageLayout("仪表盘", username, permissions, roles) {
+		<div class="dashboard">
+			<h1>仪表盘</h1>
+			<p>欢迎回来，{ templ.EscapeString(username) }</p>
+
+			<!-- Statistics Cards (htmx partial) -->
+			<div class="stats-grid"
+				hx-get="/api/v1/stats"
+				hx-trigger="load"
+				hx-target="this"
+				hx-swap="innerHTML">
+				<div class="stat-card loading">加载中...</div>
+			</div>
+
+			<!-- Permission-controlled action buttons -->
+			<div class="action-bar">
+				@components.PrimaryActionButton(permissions, "order:view", "查看订单", "/orders")
+				@components.PrimaryActionButton(permissions, "user:create", "创建用户", "/admin/users/create")
+				@components.DangerActionButton(permissions, "admin:panel", "管理面板", "/admin/panel")
+			</div>
+
+			<!-- React Island: Complex Data Table -->
+			<div id="data-table-island"
+				data-component="DataTable"
+				data-api="/api/v1/users"
+				data-page-size="20">
+				<!-- React will render the interactive table here -->
+				<div class="react-loading">加载交互组件中...</div>
+			</div>
+		</div>
+	}
+}

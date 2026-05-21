@@ -1,0 +1,78 @@
+package components
+
+import (
+	"github.com/a-h/templ"
+)
+
+// PageLayout is the base layout for all authenticated pages.
+// It includes HTML boilerplate, htmx, and the React Islands mount point.
+// The CSRF token is read from HttpOnly cookies by client-side JavaScript.
+templ PageLayout(title string, username string, permissions map[string]bool, roles []string, children templ.Component) {
+	<!DOCTYPE html>
+	<html lang="zh-CN">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>{ title } - Simv</title>
+
+			<!-- htmx -->
+			<script src="/static/htmx.min.js" integrity="sha384-..."></script>
+			<script>
+				document.addEventListener('DOMContentLoaded', function() {
+					htmx.config.headers['X-CSRF-Token'] = getCookie('csrf_token');
+				});
+
+				function getCookie(name) {
+					const value = "; " + document.cookie;
+					const parts = value.split("; " + name + "=");
+					if (parts.length === 2) return parts.pop().split(";").shift();
+					return "";
+				}
+			</script>
+
+			<!-- React Islands: Include the compiled React bundle -->
+			<script src="/static/react-islands.js" defer></script>
+
+			<!-- Global styles -->
+			<link rel="stylesheet" href="/static/styles.css"/>
+		</head>
+		<body>
+			<!-- Initialize global state for React Islands -->
+			<script>
+				window.__INITIAL_STATE__ = {
+					user: {
+						username: "{ templ.EscapeString(username) }",
+						roles: [],
+					},
+					permissions: {}
+				};
+			</script>
+
+			<!-- Top navigation bar -->
+			<nav class="navbar">
+				<div class="nav-brand">Simv</div>
+				<div class="nav-menu">
+					<a href="/dashboard" hx-get="/dashboard" hx-target="#main-content" hx-swap="innerHTML">仪表盘</a>
+					<a href="/admin/users" hx-get="/admin/users" hx-target="#main-content" hx-swap="innerHTML">用户管理</a>
+					<span class="nav-user">{ templ.EscapeString(username) }</span>
+					<button hx-post="/api/auth/logout" hx-target="body">退出</button>
+				</div>
+			</nav>
+
+			<!-- Main content area - htmx swaps content here -->
+			<main id="main-content">
+				@children
+			</main>
+
+			<!-- React Islands Mount Point -->
+			<div id="react-islands-root" hx-preserve="true">
+				<!-- React components will be mounted here -->
+			</div>
+
+			<!-- Footer -->
+			<footer class="footer">
+				<p>&copy; 2026 Simv. All rights reserved.</p>
+			</footer>
+		</body>
+	</html>
+}
