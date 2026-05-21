@@ -19,13 +19,19 @@ func NewAuthHandler(db *gorm.DB, cfg *config.Config) *AuthHandler {
 }
 
 type LoginRequest struct {
-	Username string `json:"username" binding:"required"`
-	Password string `json:"password" binding:"required"`
+	Username string `json:"username" form:"username" binding:"required"`
+	Password string `json:"password" form:"password" binding:"required"`
 }
 
 func (h *AuthHandler) Login(c *gin.Context) {
 	var req LoginRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
+	if err := c.ShouldBind(&req); err != nil {
+		if c.GetHeader("HX-Request") == "true" {
+			c.Header("HX-Retarget", "#error-message")
+			c.Header("HX-Reswap", "innerHTML")
+			c.String(http.StatusBadRequest, `<div class="error-message">请输入用户名和密码</div>`)
+			return
+		}
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error":   "invalid_request",
 			"message": "请输入用户名和密码",
