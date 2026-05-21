@@ -36,8 +36,8 @@ func main() {
 		log.Fatalf("Failed to migrate database: %v", err)
 	}
 
-	// Initialize Casbin enforcer
-	enforcer, err := casbin.NewEnforcer(db)
+	// Initialize Casbin enforcer (idempotent: cleans stale data + seeds if empty)
+	enforcer, err := casbin.Initialize(db)
 	if err != nil {
 		log.Fatalf("Failed to initialize Casbin enforcer: %v", err)
 	}
@@ -49,11 +49,6 @@ func main() {
 
 	// Setup routes
 	router.Setup(r, db, cfg, enforcer)
-
-	// Seed default policies (in development)
-	if cfg.Server.Mode == "debug" {
-		seedPolicies(enforcer)
-	}
 
 	// Start server
 	addr := ":" + cfg.Server.Port
@@ -69,33 +64,4 @@ func autoMigrate(db *gorm.DB) error {
 		&model.Role{},
 		&model.Permission{},
 	)
-}
-
-func seedPolicies(enforcer *casbin.Enforcer) {
-	// Add RBAC policies
-	// Format: p, role, resource, action, effect
-
-	// Admin role policies
-	enforcer.AddPolicy("admin", "/dashboard", "read", "allow")
-	enforcer.AddPolicy("admin", "/admin/*", "read", "allow")
-	enforcer.AddPolicy("admin", "/admin/*", "write", "allow")
-	enforcer.AddPolicy("admin", "user:create", "write", "allow")
-	enforcer.AddPolicy("admin", "user:edit", "write", "allow")
-	enforcer.AddPolicy("admin", "user:delete", "write", "allow")
-	enforcer.AddPolicy("admin", "order:view", "read", "allow")
-	enforcer.AddPolicy("admin", "admin:panel", "read", "allow")
-
-	// User role policies
-	enforcer.AddPolicy("user", "/dashboard", "read", "allow")
-	enforcer.AddPolicy("user", "order:view", "read", "allow")
-	enforcer.AddPolicy("user", "user:edit", "write", "allow")
-
-	// Anonymous policies (public pages)
-	enforcer.AddPolicy("anonymous", "/login", "read", "allow")
-
-	// Role inheritance
-	enforcer.AddRoleForUser("admin", "admin")
-	enforcer.AddRoleForUser("user", "user")
-
-	log.Println("Default policies seeded successfully")
 }

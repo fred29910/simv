@@ -3,7 +3,7 @@ server:
   mode: debug  # debug | release | test
 
 database:
-  dsn: "host=localhost user=postgres password=postgres dbname=simv port=5432 sslmode=disable TimeZone=Asia/Shanghai"
+  dsn: "host=db.sytyoauxghextyadzzmh.supabase.co user=postgres password=xGphArv2VROrz9Xy dbname=postgres port=5432 sslmode=disable TimeZone=Asia/Shanghai"
   max_open: 25
   max_idle: 10
   max_lifetime: 300  # seconds

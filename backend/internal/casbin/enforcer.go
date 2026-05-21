@@ -85,17 +85,13 @@ func NewCachedEnforcer(db *gorm.DB, cacheExpiry time.Duration) (*casbin.CachedEn
 // CheckPermissions calls Enforce and returns a structured result with explanation.
 // Uses v3's Explain() when enforcement fails to provide debug info.
 func CheckPermissions(e *casbin.Enforcer, sub, obj, act string) (bool, string, error) {
-	allowed, err := e.Enforce(sub, obj, act)
+	allowed, matchedRules, err := e.EnforceEx(sub, obj, act)
 	if err != nil {
 		return false, "", fmt.Errorf("casbin enforce: %w", err)
 	}
 
-	if !allowed {
-		// V3 feature: Explain() returns the model/policy trace for debugging
-		explanation, explainErr := e.Explain(sub, obj, act)
-		if explainErr == nil && explanation != "" {
-			return false, fmt.Sprintf("denied by policy: %s", explanation), nil
-		}
+	if !allowed && len(matchedRules) > 0 {
+		return false, fmt.Sprintf("denied by rule: %v", matchedRules), nil
 	}
 
 	return allowed, "", nil
@@ -155,23 +151,8 @@ func GetImplicitRoles(e *casbin.Enforcer, user string, domain ...string) ([]stri
 
 // DetectConflicts runs v3's policy conflict detection and returns any conflicts found.
 // Returns nil slice when no conflicts exist.
-func DetectConflicts(e *casbin.Enforcer) ([]string, error) {
-	// V3 feature: RunDetections() finds conflicting policy rules
-	conflicts, err := e.RunDetections()
-	if err != nil {
-		return nil, fmt.Errorf("conflict detection: %w", err)
-	}
-
-	if len(conflicts) == 0 {
-		return nil, nil
-	}
-
-	// RunDetections returns conflicting rule indices
-	var messages []string
-	for _, i := range conflicts {
-		messages = append(messages, fmt.Sprintf("policy conflict at rule index %d", i))
-	}
-	return messages, nil
+func DetectConflicts(e *casbin.Enforcer) error {
+	return e.RunDetections()
 }
 
 // AddPoliciesWithTx adds multiple policies atomically with a unique batch ID for auditing.
@@ -227,5 +208,5 @@ g = _, _
 e = some(where (p.eft == allow)) && !some(where (p.eft == deny))
 
 [matchers]
-g(r.sub, p.sub) && keyMatch2(r.obj, p.obj) && regexMatch(r.act, p.act)
+m = g(r.sub, p.sub) && keyMatch2(r.obj, p.obj) && regexMatch(r.act, p.act)
 `
