@@ -28,3 +28,4 @@ node_modules/
 
 # Templ generated
 *_templ.go
+.sisyphus/

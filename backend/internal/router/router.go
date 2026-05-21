@@ -1,7 +1,7 @@
 package router
 
 import (
-	"github.com/casbin/casbin/v2"
+	"github.com/casbin/casbin/v3"
 	"github.com/gin-gonic/gin"
 	"github.com/svappc/simv/backend/internal/config"
 	"github.com/svappc/simv/backend/internal/handler"

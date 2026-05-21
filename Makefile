@@ -1,10 +1,10 @@
-.PHONY: help dev build build-frontend build-backend clean test lint docker-up docker-down
+.PHONY: help dev build build-frontend build-backend clean test lint docker-up docker-down tools install-templ install-golangci-lint
 
 # Variables
 APP_NAME := simv
 GO_BUILD := go build -ldflags="-s -w"
 GO_RUN := go run
-TEMPL_GEN := templ generate
+TEMPL_GEN := go tool templ generate
 VITE_BIN := cd frontend && npx vite
 
 help: ## Show this help
@@ -12,7 +12,7 @@ help: ## Show this help
 
 dev: ## Run development servers (backend + frontend concurrently)
 	@echo "Starting development servers..."
-	@templ generate -watch &
+	@go tool templ generate -watch &
 	@cd frontend && npx vite dev --host &
 	@$(GO_RUN) backend/cmd/server/main.go
 
@@ -24,7 +24,7 @@ build-frontend: ## Build React frontend
 
 build-backend: ## Build Go backend
 	@echo "Generating Templ templates..."
-	@templ generate
+	@go tool templ generate
 	@echo "Building backend..."
 	@$(GO_BUILD) -o bin/$(APP_NAME) backend/cmd/server/main.go
 
@@ -36,7 +36,7 @@ clean: ## Clean build artifacts
 
 lint: ## Run linters
 	@echo "Running Go linter..."
-	@golangci-lint run ./...
+	@go tool golangci-lint run ./...
 	@echo "Running TypeScript linter..."
 	@cd frontend && npx tsc --noEmit
 
@@ -53,7 +53,16 @@ docker-down: ## Stop Docker services
 	@docker-compose -f deployments/docker-compose.yml down
 
 templ-gen: ## Generate Templ template code
-	@templ generate
+	@go tool templ generate
+
+# Tool installation (Go 1.24+ tool dependency management)
+tools: install-templ install-golangci-lint ## Install all Go tool dependencies
+
+install-templ: ## Install templ (Go template engine)
+	go get -tool github.com/a-h/templ/cmd/templ@latest
+
+install-golangci-lint: ## Install golangci-lint
+	go get -tool github.com/golangci/golangci-lint/cmd/golangci-lint@latest
 
 # Development convenience
 db-up: ## Start PostgreSQL

@@ -3,7 +3,7 @@ package components
 // ButtonPermission renders a button only if the user has the required permission code.
 // If isDisabled=true, the button is rendered but disabled (greyed out).
 templ ButtonPermission(permissions map[string]bool, permissionCode string, label string, btnClass string, hxGet string, isDisabled bool) {
-	@if permissions[permissionCode] {
+	if permissions[permissionCode] {
 		if isDisabled {
 			<button
 				class={ templ.KV("btn", true), templ.KV(btnClass, true) }
@@ -37,7 +37,7 @@ templ DangerActionButton(permissions map[string]bool, permissionCode string, lab
 
 // ActionLink renders a link that acts as a button (for htmx navigation).
 templ ActionLink(permissions map[string]bool, permissionCode string, label string, href string) {
-	@if permissions[permissionCode] {
+	if permissions[permissionCode] {
 		<a
 			href={ href }
 			hx-get={ href }

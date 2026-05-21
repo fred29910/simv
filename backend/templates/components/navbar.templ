@@ -2,7 +2,7 @@ package components
 
 // NavItem renders a single navigation item if the user has the required permission.
 templ NavItem(permissions map[string]bool, permissionCode string, label string, href string, icon string) {
-	@if permissions[permissionCode] {
+	if permissions[permissionCode] {
 		<li class="nav-item">
 			<a href={ href }
 				hx-get={ href }
